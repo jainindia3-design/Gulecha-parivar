@@ -95,7 +95,8 @@ function tsFind(Y,M,k,t,pl){
 const PLACE_KEY="gp_place";
 const DEF_PLACE={name:"Barmer, Rajasthan",lat:25.7521,lon:71.3967,tz:"Asia/Kolkata",def:1};
 function getPlace(){ try{ return JSON.parse(localStorage.getItem(PLACE_KEY))||DEF_PLACE; }catch(e){ return DEF_PLACE; } }
-function setPlace(p){ try{ localStorage.setItem(PLACE_KEY,JSON.stringify(p)); }catch(e){} }
+function setPlace(p){ try{ localStorage.setItem(PLACE_KEY,JSON.stringify(p)); const r=recentPlaces().filter(x=>x.name!==p.name); r.unshift(p); localStorage.setItem("gp_places",JSON.stringify(r.slice(0,6))); }catch(e){} }
+function recentPlaces(){ try{ return JSON.parse(localStorage.getItem("gp_places")||"[]"); }catch(e){ return []; } }
 const CHOG=[["Udveg","bad"],["Char","mid"],["Labh","good"],["Amrit","good"],["Kaal","bad"],["Shubh","good"],["Rog","bad"]];
 const CH_DAY=[0,3,6,2,5,1,4];      // Ravi..Shani – din ka pehla choghadiya
 const HORA=[["Surya","☀️","Sarkari kaam, pita"],["Shukra","💎","Kharidi, shringar, kala"],["Budh","📚","Padhai, vyapar, likhna"],["Chandra","🌙","Yatra, mata, ghar"],["Shani","⚙️","Mehnat, purana kaam"],["Guru","🙏","Dharm, shiksha, shubh"],["Mangal","🔥","Zameen, himmat, khel"]];
@@ -121,6 +122,7 @@ function renderPanchang(){
       <div style="flex:1;min-width:160px"><b>📍 ${esc(pl.name)}</b><div class="sub" style="font-size:12px">${pl.lat.toFixed(2)}°, ${pl.lon.toFixed(2)}° · ${esc(pl.tz||"")}</div></div>
       <button class="btn sm plain" id="pkGps">🎯 Meri location</button><button class="btn sm plain" id="pkCity">🔎 Sheher badlo</button></div>
       ${pl.def?`<div class="help" style="margin:8px 0 0">Apna sheher chuno – sunrise, navkarsi, choghadiya usi hisab se aayenge. Ghumne jao to <b>🎯 Meri location</b> dabao.</div>`:""}
+      ${recentPlaces().length>1?`<div class="pk-jump" style="margin:8px 0 0">${recentPlaces().map((r,i)=>`<button class="chip ${r.name===pl.name?"on":""}" data-rp="${i}">📍 ${esc(r.name.split(",")[0])}</button>`).join("")}</div>`:""}
       <div class="fgrid" style="margin-top:8px"><label class="f">Tithi paddhati<select id="pkSys">${Object.entries(TSYS).map(([k,v])=>`<option value="${k}" ${getTS().sys===k?"selected":""}>${v.n}</option>`).join("")}</select></label>
         <label class="f">Mahina<select id="pkMas"><option value="p" ${getTS().mas!=="a"?"selected":""}>Purnimanta (Marwari / Rajasthan)</option><option value="a" ${getTS().mas==="a"?"selected":""}>Amanta (Gujarati / Kartikadi)</option></select></label></div>
       <div id="pkCityBox" style="display:none;margin-top:8px"><input id="pkCityIn" placeholder="Sheher ka naam likho (jaise Surat, Chennai, Dubai)" style="width:100%"></div></div>
@@ -158,8 +160,10 @@ function renderPanchang(){
     <label class="f">Tithi<select id="tfT">${[...Panchang.TITHI,"Purnima / Amavasya"].map((t,i)=>`<option value="${i+1}">${i+1}. ${t}</option>`).join("")}</select></label>
     <label class="f">Saal<select id="tfY">${[-1,0,1,2,3,4,5].map(k=>`<option ${k===0?"selected":""}>${y0+k}</option>`).join("")}</select></label></div>
     <div class="footer-actions"><button class="btn" id="tfGo">Tarikh dhoondo</button></div><div id="tfOut"></div></div>`;
-  const jump=`<div class="pk-jump">${[["pkJain","🪷 Navkarsi"],["pkChog","⏱️ Choghadiya"],["pkHora","🪐 Hora"],["pkFind","🔎 Tithi se tarikh"]].map(([i,t])=>`<button class="chip" data-pkj="${i}">${t}</button>`).join("")}</div>`;
-  box.innerHTML=head+jump+panch+jainH+chogH+horaH+finder;
+  const jump=`<div class="pk-jump">${[["pkWx","🌦️ Mausam"],["pkJain","🪷 Navkarsi"],["pkChog","⏱️ Choghadiya"],["pkHora","🪐 Hora"],["pkFind","🔎 Tithi se tarikh"]].map(([i,t])=>`<button class="chip" data-pkj="${i}">${t}</button>`).join("")}</div>`;
+  const wxH=`<div class="sec" id="pkWx"><h4>🌦️ Mausam · ${esc(pl.name.split(",")[0])}</h4><div id="wxBody" class="sub">Mausam load ho raha hai…</div></div>`;
+  box.innerHTML=head+jump+wxH+panch+jainH+chogH+horaH+finder;
+  loadWeather(pl,iso);
   box.querySelectorAll("[data-pkj]").forEach(b=>b.onclick=()=>{ const el=$("#"+b.dataset.pkj); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); });
   wirePk(pl);
 }
@@ -176,6 +180,7 @@ function wirePk(pl){
         name=[a.city||a.town||a.village||a.county,a.state].filter(Boolean).join(", ")||name; }catch(e){}
       setPlace({name,lat,lon,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Kolkata"}); renderPanchang(); },
       ()=>toast("Location ki permission nahi mili – 🔎 Sheher badlo se chuno"),{timeout:15000}); };
+  document.querySelectorAll("[data-rp]").forEach(b=>b.onclick=()=>{ const r=recentPlaces()[+b.dataset.rp]; if(r){ setPlace(r); renderPanchang(); } });
   $("#pkSys").onchange=e=>{ setTS({...getTS(),sys:e.target.value}); renderPanchang(); };
   $("#pkMas").onchange=e=>{ setTS({...getTS(),mas:e.target.value}); renderPanchang(); };
   const tf=$("#tfGo"); if(tf) tf.onclick=()=>{
@@ -301,3 +306,49 @@ function openJainList(){
 }
 if(typeof MORE_TILES!=="undefined"&&!MORE_TILES.some(t=>t[0]==="jain")) MORE_TILES.splice(1,0,["jain","🪷","Jain parva · Kalyanak","जैन पर्व · कल्याणक"]);
 (function(){ const orig=openMore; openMore=function(k){ if(k==="jain"){ openJainList(); return; } return orig(k); }; })();
+
+
+/* ======================= Mausam (Open-Meteo – free, bina key) ======================= */
+const WX={0:["☀️","Saaf aasmaan"],1:["🌤️","Zyaadatar saaf"],2:["⛅","Halke baadal"],3:["☁️","Baadal"],45:["🌫️","Kohra"],48:["🌫️","Ghana kohra"],
+ 51:["🌦️","Halki boonda-baandi"],53:["🌦️","Boonda-baandi"],55:["🌧️","Tez boonda-baandi"],56:["🌧️","Thandi boonda-baandi"],57:["🌧️","Thandi boonda-baandi"],
+ 61:["🌦️","Halki baarish"],63:["🌧️","Baarish"],65:["🌧️","Tez baarish"],66:["🌧️","Thandi baarish"],67:["🌧️","Tez thandi baarish"],
+ 71:["🌨️","Halki barf"],73:["🌨️","Barfbaari"],75:["❄️","Tez barfbaari"],77:["🌨️","Barf ke daane"],80:["🌦️","Halki bauchhaar"],81:["🌧️","Bauchhaar"],82:["⛈️","Tez bauchhaar"],
+ 85:["🌨️","Barf ki bauchhaar"],86:["❄️","Tez barf"],95:["⛈️","Aandhi-toofan"],96:["⛈️","Toofan + ole"],99:["⛈️","Tez toofan + ole"]};
+const wxOf=c=>WX[c]||["🌡️","—"];
+const aqiTxt=a=>a==null?"":a<=50?["Achhi","#1e7a45"]:a<=100?["Theek","#9a6a00"]:a<=150?["Sensitive logon ke liye kharab","#c2410c"]:a<=200?["Kharab","#b3261e"]:a<=300?["Bahut kharab","#7b1fa2"]:["Khatarnaak","#5d0000"];
+const _wxC={};
+async function loadWeather(pl,iso){
+  const key=pl.lat.toFixed(2)+","+pl.lon.toFixed(2); let d=_wxC[key];
+  if(!d||Date.now()-d.t>30*60e3){
+    try{
+      const u=`https://api.open-meteo.com/v1/forecast?latitude=${pl.lat}&longitude=${pl.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=7`;
+      const [w,a]=await Promise.all([fetch(u).then(r=>r.json()),fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${pl.lat}&longitude=${pl.lon}&current=us_aqi`).then(r=>r.json()).catch(()=>null)]);
+      if(!w||!w.current) throw 0; d=_wxC[key]={t:Date.now(),w,aqi:a&&a.current?a.current.us_aqi:null};
+    }catch(e){ const b=$("#wxBody"); if(b) b.innerHTML=`Mausam nahi mila – internet check karo. <button class="btn sm plain" id="wxRe">🔄 Dobara</button>`; const r=$("#wxRe"); if(r) r.onclick=()=>loadWeather(pl,iso); return; }
+  }
+  const b=$("#wxBody"); if(!b) return; const c=d.w.current, dl=d.w.daily, [ic,tx]=wxOf(c.weather_code), aq=aqiTxt(d.aqi);
+  const hm=s=>{ const t=String(s).slice(11,16); let [h,m]=t.split(":").map(Number); return `${h%12||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`; };
+  const uvT=u=>u==null?"":u<3?"Kam":u<6?"Madhyam":u<8?"Zyaada":"Bahut zyaada";
+  const ti=dl.time.indexOf(iso);
+  b.innerHTML=`<div class="wx-now"><div class="wx-big">${c.is_day===0&&c.weather_code<=1?"🌙":ic}</div>
+      <div><div class="wx-t">${Math.round(c.temperature_2m)}°C</div><div>${tx}</div><small>Mehsoos: ${Math.round(c.apparent_temperature)}°C</small></div></div>
+    <div class="wx-grid">
+      <div>💧<b>${c.relative_humidity_2m}%</b><small>Nami</small></div>
+      <div>💨<b>${Math.round(c.wind_speed_10m)} km/h</b><small>Hawa</small></div>
+      <div>☔<b>${dl.precipitation_probability_max[0]??"–"}%</b><small>Baarish ki sambhavna</small></div>
+      <div>🔆<b>${dl.uv_index_max[0]!=null?Math.round(dl.uv_index_max[0]):"–"}</b><small>UV ${uvT(dl.uv_index_max[0])}</small></div>
+      ${d.aqi!=null?`<div>🫁<b style="color:${aq[1]}">${Math.round(d.aqi)}</b><small>AQI · ${aq[0]}</small></div>`:""}
+      <div>🌡️<b>${Math.round(dl.temperature_2m_max[0])}° / ${Math.round(dl.temperature_2m_min[0])}°</b><small>Aaj max / min</small></div>
+    </div>
+    <h5 class="pk-h5">📅 Agle 7 din</h5>
+    <div class="wx-days">${dl.time.map((t,i)=>{ const [di]=wxOf(dl.weather_code[i]); const dd=new Date(t+"T00:00:00Z");
+      return `<button class="wx-d ${i===ti?"on":""}" data-wxd="${t}"><small>${i===0?"Aaj":dd.toLocaleDateString("en-IN",{weekday:"short",timeZone:"UTC"})}</small><span>${di}</span><b>${Math.round(dl.temperature_2m_max[i])}°</b><small>${Math.round(dl.temperature_2m_min[i])}°</small>${dl.precipitation_probability_max[i]>=30?`<small class="wx-r">☔${dl.precipitation_probability_max[i]}%</small>`:""}</button>`; }).join("")}</div>
+    <p class="sub" style="font-size:11px;margin:6px 0 0">Kisi din par tap karo – us din ka panchang khulega. Mausam: Open-Meteo</p>`;
+  b.querySelectorAll("[data-wxd]").forEach(x=>x.onclick=()=>{ pkDate=x.dataset.wxd; renderPanchang(); });
+}
+(function(){ const s=document.createElement("style"); s.textContent=`
+.wx-now{display:flex;gap:14px;align-items:center;margin-bottom:10px}.wx-big{font-size:54px;line-height:1}.wx-t{font-size:34px;font-weight:800;color:#2b2220}.wx-now small{color:#8a7a72}
+.wx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wx-grid>div{background:#faf5f1;border-radius:12px;padding:8px;text-align:center;font-size:18px}
+.wx-grid b{display:block;font-size:15px;color:#2b2220}.wx-grid small{display:block;font-size:11px;color:#7a6a62}
+.wx-days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.wx-d{flex:0 0 auto;min-width:62px;border:1px solid #eadfd6;background:#fff;border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;font:inherit;color:#2b2220}
+.wx-d span{font-size:24px}.wx-d small{font-size:11px;color:#7a6a62}.wx-d.on{border-color:#c2185b;box-shadow:0 0 0 2px #c2185b33}.wx-d .wx-r{color:#1565c0}`; document.head.appendChild(s); })();
