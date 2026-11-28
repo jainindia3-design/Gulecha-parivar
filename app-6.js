@@ -91,7 +91,7 @@ const Milan=(()=>{
     const mb=manglik(boy), mg=manglik(girl);
     return {rows,total,mb,mg};
   }
-  return {match,manglik};
+  return {match,manglik,varnaOf,vashyaOf,YONI,GANA,NADI,FR};
 })();
 
 /* ======================= Place search (autocomplete) ======================= */

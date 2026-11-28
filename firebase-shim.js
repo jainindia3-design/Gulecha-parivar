@@ -146,7 +146,51 @@
       where:(f,op,v)=>({get:async()=>wrap(await F.getDocs(F.query(F.collection(fs,n),F.where(f,op,v))))}),
       get:async()=>wrap(await F.getDocs(F.collection(fs,n))),
     });
-    return {collection:col};
+    const OWNED=["events","photos","notices","recipes","stories","expenses"];
+    const membersCol=membersApi(c,col);
+    return {collection:n=>{
+      if(n==="members") return membersCol;
+      if(!OWNED.includes(n)) return col(n);
+      const b=col(n);
+      return {...b, doc:id=>{ const d=b.doc(id); return {...d,
+        set:async v=>{ const r=F.doc(fs,n,id); let by=c.key; try{ const ex=await F.getDoc(r); if(ex.exists()) by=ex.data()._by||(c.admin?c.key:""); }catch(e){}
+          const o=clean(v); if(by) o._by=by; else delete o._by; return F.setDoc(r,o); } }; } };
+    }};
+  }
+  /* ---- Members: privacy wale fields alag "private" collection mein (sirf owner + admin) ---- */
+  const PRIV_MAP={"Mobile":"mobile","WhatsApp":"whatsapp","Email":"email","Pata (address)":"address","Income":"income","Health notes":"medical"};
+  const ALWAYS_PRIV=["exp_passport","exp_license","exp_health","exp_life","exp_vehicle","exp_puc","exp_other","exp_other_name"];
+  const CAND=[...ALWAYS_PRIV,...Object.values(PRIV_MAP)];
+  const privKeys=hide=>new Set([...ALWAYS_PRIV,...String(hide||"").split(",").map(x=>PRIV_MAP[x.trim()]).filter(Boolean)]);
+  function splitPriv(v){ const pk=privKeys(v.hide), pub={...v}, pv={};
+    CAND.forEach(k=>{ if(!(k in v)) return; if(pk.has(k)){ pv[k]=v[k]||""; pub[k]=""; } else pv[k]=""; }); return {pub,pv}; }
+  function membersApi(c,col){
+    const {fs,F}=c, base=col("members"), cur={}, migrated=new Set();
+    const owned=(id,d)=>c.admin||id===c.u.uid||(d&&(d.ownerKey===c.key||d.ownerEmail===c.key));
+    const writePriv=(id,pv)=>{ if(!Object.keys(pv).length) return Promise.resolve(); return F.setDoc(F.doc(fs,"private",id),pv,{merge:true}).catch(e=>console.warn("private",e)); };
+    return {
+      ...base,
+      doc:id=>{ const d=base.doc(id); return {...d,
+        delete:async()=>{ await F.deleteDoc(F.doc(fs,"members",id)); F.deleteDoc(F.doc(fs,"private",id)).catch(()=>{}); },
+        set:async v=>{ const {pub,pv}=splitPriv(clean(v)); await F.setDoc(F.doc(fs,"members",id),pub); await writePriv(id,pv); },
+        update:async u=>{ u=clean(u); const touch=Object.keys(u).some(k=>CAND.includes(k)||k==="hide");
+          if(!touch) return F.updateDoc(F.doc(fs,"members",id),u);
+          const full={...(cur[id]||{}),...u}; const {pub,pv}=splitPriv(full); const up={...u}; CAND.forEach(k=>{ if(k in full) up[k]=pub[k]; });
+          await F.updateDoc(F.doc(fs,"members",id),up); await writePriv(id,pv); },
+        get:async()=>{ const s=await F.getDoc(F.doc(fs,"members",id)); if(!s.exists()) return null; let o={id:s.id,...s.data()};
+          if(owned(id,o)){ try{ const p=await F.getDoc(F.doc(fs,"private",id)); if(p.exists()) Object.entries(p.data()).forEach(([k,v])=>{ if(v) o[k]=v; }); }catch(e){} } return o; } }; },
+      onSnapshot:(cb,err)=>{ let raw=null; const priv={}, subs={}, unsubs=[];
+        const fire=()=>{ if(!raw) return; const docs=raw.map(d=>{ const o={...d.data}; const p=priv[d.id]; if(p) Object.entries(p).forEach(([k,v])=>{ if(v) o[k]=v; }); cur[d.id]={...o}; return {id:d.id,data:()=>o}; }); cb({docs}); };
+        const migrate=()=>{ if(!c.admin) return; raw.forEach(d=>{ if(migrated.has(d.id)) return; const pk=privKeys(d.data.hide); const mv={};
+            pk.forEach(k=>{ if(d.data[k]) mv[k]=d.data[k]; }); if(!Object.keys(mv).length) return; migrated.add(d.id);
+            F.setDoc(F.doc(fs,"private",d.id),mv,{merge:true}).then(()=>F.updateDoc(F.doc(fs,"members",d.id),Object.fromEntries(Object.keys(mv).map(k=>[k,""])))).catch(e=>console.warn("migrate",e)); }); };
+        if(c.admin) unsubs.push(F.onSnapshot(F.collection(fs,"private"),s=>{ s.docs.forEach(d=>priv[d.id]=d.data()); fire(); },()=>{}));
+        unsubs.push(F.onSnapshot(F.collection(fs,"members"),s=>{ raw=s.docs.map(d=>({id:d.id,data:d.data()}));
+          if(!c.admin) raw.forEach(d=>{ if(subs[d.id]||!owned(d.id,d.data)) return; subs[d.id]=1;
+            unsubs.push(F.onSnapshot(F.doc(fs,"private",d.id),p=>{ priv[d.id]=p.exists()?p.data():null; fire(); },()=>{})); });
+          fire(); migrate(); },err));
+        return ()=>unsubs.forEach(u=>u()); },
+    };
   }
   const MIME={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",pdf:"application/pdf",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",json:"application/json"};
   const downloadsApi={ save:async({filename,data})=>{

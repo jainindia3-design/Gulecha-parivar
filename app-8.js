@@ -78,7 +78,7 @@ if(typeof MORE_TILES!=="undefined"&&!MORE_TILES.some(t=>t[0]==="password")) MORE
 let joinReqs=[], _joinWatch=false;
 function afterMembers(){
   if(!isAdmin||!db||window.PENDING) return;
-  const list=members.filter(m=>m.name).map(m=>({id:m.id,name:m.name,gender:m.gender||"",father_id:m.father_id||"",mother_id:m.mother_id||"",spouse_id:m.spouse_id||"",sib_of:m.sib_of||""}));
+  const list=members.filter(m=>m.name).map(m=>({id:m.id,name:m.name,gender:m.gender||""}));
   const sig=JSON.stringify(list);
   if(localStorage.getItem("gp_names_sig")!==sig){ db.collection("pub").doc("names").set({list,at:Date.now()}).then(()=>{ try{localStorage.setItem("gp_names_sig",sig)}catch(e){} }).catch(e=>console.warn("names",e)); }
   if(!_joinWatch){ _joinWatch=true;
