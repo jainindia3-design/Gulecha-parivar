@@ -393,8 +393,21 @@ function kinTerm(path,A,B){
 const PRETTY={"Pita":"Papa (Pita ji)","Mata":"Mummy (Mata ji)","Taau":"Bade Papa (Taau ji)","Taai":"Badi Mummy (Taai ji)","Chacha":"Chacha","Chachi":"Chachi","Bua":"Bua (Bhua ji)","Phupha (Fufa)":"Phupha (Fufa ji)","Chacha/Taau":"Chacha / Bade Papa","Dada":"Dada ji","Dadi":"Dadi ji","Nana":"Nana ji","Nani":"Nani ji","Mama":"Mama ji","Mami":"Mami ji","Mausi":"Mausi ji","Mausa":"Mausa ji"};
 const pretty=t=>PRETTY[t]||t;
 function relTo(other,me){ // what `other` is to `me`
+  const ad=adoptRel(other,me); if(ad) return {term:ad,len:1,exact:true};
   const p=findPath(me.id,other.id); if(!p) return null;
   const t=kinTerm(p,other,me); return {term:t?pretty(t):("Rishtedaar: "+me.name.split(" ")[0]+(isF(p[0]&&p[0].to)?" ki ":" ke ")+chainText(p)), len:p.length, exact:!!t};
+}
+/* God liye (dattak) – janam wale rishte */
+function adoptRel(o,me){
+  const nm=id=>((byId(id)||{}).name||"").split(" ")[0];
+  if(me.birth_father_id===o.id) return G(o,"Janam ke Pita","Janam ki Mata")+` (god diya – ab ${nm(me.father_id)||"doosre parivar"} ke god)`;
+  if(me.birth_mother_id===o.id) return `Janam ki Mata (god diya)`;
+  if(o.birth_father_id===me.id||o.birth_mother_id===me.id) return G(o,"Beta","Beti")+` (janam se – ${nm(o.father_id)||"doosre"} ke god gaye)`;
+  const bf=me.birth_father_id, bm=me.birth_mother_id;
+  if((bf&&(o.father_id===bf||o.birth_father_id===bf))||(bm&&(o.mother_id===bm||o.birth_mother_id===bm))) return G(o,"Bhai","Behen")+" (janam se – sage)";
+  const of=o.birth_father_id, om=o.birth_mother_id;
+  if((of&&me.father_id===of)||(om&&me.mother_id===om)) return G(o,"Bhai","Behen")+` (janam se – ${nm(o.father_id)||"doosre"} ke god gaye)`;
+  return null;
 }
 function chainText(path){
   const w={P:p=>G(p,"pita","mata"),C:p=>G(p,"bete","beti"),S:p=>G(p,"pati","patni")};
