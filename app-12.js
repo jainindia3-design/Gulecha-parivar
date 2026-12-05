@@ -104,3 +104,85 @@ if(typeof MORE_TILES!=="undefined"&&!MORE_TILES.some(t=>t[0]==="pch")) MORE_TILE
 .pch-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px dashed #eadfd6}.pch-row small{display:block;font-size:11.5px;color:#8a7a72}.pch-ic2{font-size:22px;width:30px;text-align:center}
 .pch-time{font-size:17px;font-weight:800;color:#7a1533;white-space:nowrap}.pch-row.done{opacity:.5}.pch-row.next{background:#fbe6ec;border-radius:12px;padding:10px 8px;border-top-color:transparent}
 .pch-wk td,.pch-wk th{font-size:12px;padding:6px 4px;text-align:center}.pch-wk tr[data-pd]{cursor:pointer}`; document.head.appendChild(s); })();
+
+/* ======================= 📿 Pachchakhan sutra (lene ke paath) ======================= */
+const PS=(()=>{
+  const H={A4:"चउव्विहं पि आहारं, असणं, पाणं, खाइमं, साइमं",A3:"तिविहं पि आहारं, असणं, खाइमं, साइमं",A2:"दुविहं पि आहारं, असणं, खाइमं",
+    G4:"अन्नत्थणाभोगेणं, सहसागारेणं, महत्तरागारेणं, सव्वसमाहिवत्तियागारेणं",
+    GP:"अन्नत्थणाभोगेणं, सहसागारेणं, पच्छन्नकालेणं, दिसामोहेणं, साहुवयणेणं, महत्तरागारेणं, सव्वसमाहिवत्तियागारेणं",
+    VG:"विगइओ पच्चक्खाइ; अन्नत्थणाभोगेणं, सहसागारेणं, लेवालेवेणं, गिहत्थसंसट्ठेणं, उक्खित्तविवेगेणं, पडुच्चमक्खिएणं, पारिट्ठावणियागारेणं, महत्तरागारेणं, सव्वसमाहिवत्तियागारेणं",
+    AY:"आयंबिलं पच्चक्खाइ; अन्नत्थणाभोगेणं, सहसागारेणं, लेवालेवेणं, गिहत्थसंसट्ठेणं, उक्खित्तविवेगेणं, पारिट्ठावणियागारेणं, महत्तरागारेणं, सव्वसमाहिवत्तियागारेणं",
+    GE:"अन्नत्थणाभोगेणं, सहसागारेणं, सागारियागारेणं, आउंटणपसारेणं, गुरुअब्भुट्ठाणेणं, पारिट्ठावणियागारेणं, महत्तरागारेणं, सव्वसमाहिवत्तियागारेणं",
+    GU:"अन्नत्थणाभोगेणं, सहसागारेणं, पारिट्ठावणियागारेणं, महत्तरागारेणं, सव्वसमाहिवत्तियागारेणं",
+    PN:"पाणस्स लेवेण वा, अलेवेण वा, अच्छेण वा, बहुलेवेण वा, ससित्थेण वा, असित्थेण वा",
+    PORP:"उग्गए सूरे, नमुक्कारसहियं, पोरिसिं, साड्ढपोरिसिं, मुट्ठिसहियं पच्चक्खाइ; उग्गए सूरे "};
+  const R={A4:"chauvviham pi aharam, asanam, panam, khaimam, saimam",A3:"tiviham pi aharam, asanam, khaimam, saimam",A2:"duviham pi aharam, asanam, khaimam",
+    G4:"annatthanabhogenam, sahasagarenam, mahattaragarenam, savvasamahivattiyagarenam",
+    GP:"annatthanabhogenam, sahasagarenam, pachchhannakalenam, disamohenam, sahuvayanenam, mahattaragarenam, savvasamahivattiyagarenam",
+    VG:"vigaio pachchakkhai; annatthanabhogenam, sahasagarenam, levalevenam, gihatthasamsatthenam, ukkhittavivegenam, paduchchamakkhienam, paritthavaniyagarenam, mahattaragarenam, savvasamahivattiyagarenam",
+    AY:"ayambilam pachchakkhai; annatthanabhogenam, sahasagarenam, levalevenam, gihatthasamsatthenam, ukkhittavivegenam, paritthavaniyagarenam, mahattaragarenam, savvasamahivattiyagarenam",
+    GE:"annatthanabhogenam, sahasagarenam, sagariyagarenam, auntanapasarenam, guruabbhutthanenam, paritthavaniyagarenam, mahattaragarenam, savvasamahivattiyagarenam",
+    GU:"annatthanabhogenam, sahasagarenam, paritthavaniyagarenam, mahattaragarenam, savvasamahivattiyagarenam",
+    PN:"panassa levena va, alevena va, achchhena va, bahulevena va, sasitthena va, asitthena va",
+    PORP:"uggae sure, namukkarasahiyam, porisim, saddhaporisim, mutthisahiyam pachchakkhai; uggae sure "};
+  const T=(X,parts)=>parts.map(p=>X[p]!==undefined?X[p]:p).join("");
+  /* [key, naam, kab, samay-key (PCH), hindi parts, roman parts] */
+  const L=[
+   ["navkarsi","Navkarsi (Namukkarsi)","Subah – suryoday se pehle lein; Navkarsi ke samay ke baad paarein","navkarsi",
+     ["उग्गए सूरे, नमुक्कारसहियं, मुट्ठिसहियं पच्चक्खाइ; ","A4","; ","G4"," वोसिरइ।"],["uggae sure, namukkarasahiyam, mutthisahiyam pachchakkhai; ","A4","; ","G4"," vosirai."]],
+   ["porsi","Porsi · Sadh Porsi","Subah lein; Porsi / Sadh Porsi ke samay ke baad paarein (sirf ek naam bolein)","porsi",
+     ["PORP","A4","; ","GP"," वोसिरइ।"],["PORP","A4","; ","GP"," vosirai."]],
+   ["purimaddh","Purimaddh · Avaddh","Subah lein; Purimaddh / Avaddh ke samay ke baad paarein","purimaddh",
+     ["सूरे उग्गए, पुरिमड्ढं (अवड्ढं) मुट्ठिसहियं पच्चक्खाइ; ","A4","; ","GP"," वोसिरइ।"],["sure uggae, purimaddham (avaddham) mutthisahiyam pachchakkhai; ","A4","; ","GP"," vosirai."]],
+   ["ekasana","Ekasana / Biyasana","Subah lein – din mein ek (Biyasana mein do) baar ek jagah baithkar bhojan","porsi",
+     ["PORP","A4","; ","GP","; ","VG","; एगासणं (बियासणं) पच्चक्खाइ; ","A3","; ","GE","; ","PN"," वोसिरइ।"],
+     ["PORP","A4","; ","GP","; ","VG","; egasanam (biyasanam) pachchakkhai; ","A3","; ","GE","; ","PN"," vosirai."]],
+   ["ayambil","Ayambil (Aambil)","Subah lein – ek baar, bina vigai (ghee, tel, doodh, dahi, gud, shakkar) ka bhojan","porsi",
+     ["PORP","A4","; ","GP","; ","AY","; एगासणं पच्चक्खाइ; ","A3","; ","GE","; ","PN"," वोसिरइ।"],
+     ["PORP","A4","; ","GP","; ","AY","; egasanam pachchakkhai; ","A3","; ","GE","; ","PN"," vosirai."]],
+   ["upvas3","Upvas – Tivihar (paani ke saath)","Subah lein – din bhar bhojan nahi, sirf ubla paani (Porsi ke baad)","porsi",
+     ["सूरे उग्गए, अब्भत्तट्ठं पच्चक्खाइ; ","A3","; ","GU","; पाणहार पोरिसिं, साड्ढपोरिसिं, मुट्ठिसहियं पच्चक्खाइ; ","GP","; ","PN"," वोसिरइ।"],
+     ["sure uggae, abbhattattham pachchakkhai; ","A3","; ","GU","; panahar porisim, saddhaporisim, mutthisahiyam pachchakkhai; ","GP","; ","PN"," vosirai."]],
+   ["upvas4","Upvas – Chauvihar (bina paani)","Subah lein – din-raat kuch bhi nahi, paani bhi nahi","",
+     ["सूरे उग्गए, अब्भत्तट्ठं पच्चक्खाइ; ","A4","; ","GU"," वोसिरइ।"],["sure uggae, abbhattattham pachchakkhai; ","A4","; ","GU"," vosirai."]],
+   ["chauvihar","Chauvihar (shaam)","Suryast se pehle – raat bhar chaaron aahaar ka tyag","chauvihar",
+     ["दिवसचरिमं पच्चक्खाइ; ","A4","; ","G4"," वोसिरइ।"],["divasacharimam pachchakkhai; ","A4","; ","G4"," vosirai."]],
+   ["tivihar","Tivihar (shaam)","Suryast se pehle – raat ko sirf paani chhut","chauvihar",
+     ["दिवसचरिमं पच्चक्खाइ; ","A3","; ","G4"," वोसिरइ।"],["divasacharimam pachchakkhai; ","A3","; ","G4"," vosirai."]],
+   ["duvihar","Duvihar (shaam)","Suryast se pehle – paani aur dawai/mukhvas chhut","chauvihar",
+     ["दिवसचरिमं पच्चक्खाइ; ","A2","; ","G4"," वोसिरइ।"],["divasacharimam pachchakkhai; ","A2","; ","G4"," vosirai."]],
+   ["panahar","Panahar (shaam – Ekasana/Ayambil/Upvas wale)","Suryast se pehle – din mein liye paani ka bhi tyag","chauvihar",
+     ["पाणहार दिवसचरिमं पच्चक्खाइ; ","G4"," वोसिरइ।"],["panahar divasacharimam pachchakkhai; ","G4"," vosirai."]],
+   ["ganthsi","Ganthsi / Mutthisi (gaanth / mutthi ke saath)","Kabhi bhi – gaanth kholne / mutthi kholne tak tyag","",
+     ["गंठिसहियं (मुट्ठिसहियं) पच्चक्खाइ; ","A4","; ","G4"," वोसिरइ।"],["ganthisahiyam (mutthisahiyam) pachchakkhai; ","A4","; ","G4"," vosirai."]],
+   ["desavagasik","Desavagasik","Samayik / pauṣadh ke baad – upbhog-paribhog ki maryada","",
+     ["देसावगासियं उवभोगं परिभोगं पच्चक्खाइ; ","G4"," वोसिरइ।"],["desavagasiyam uvabhogam paribhogam pachchakkhai; ","G4"," vosirai."]],
+  ];
+  const PAAR=["उग्गए सूरे, नमुक्कारसहियं ______ पच्चक्खाण कियुं (किया); फासियं, पालियं, सोहियं, तीरियं, किट्टियं, आराहियं; जं च न आराहियं, तस्स मिच्छा मि दुक्कडं।",
+              "uggae sure, namukkarasahiyam ______ pachchakkhan kiyum (kiya); phasiyam, paliyam, sohiyam, tiriyam, kittiyam, arahiyam; jam cha na arahiyam, tassa michchha mi dukkadam."];
+  return {list:L,get:(it,dev,self)=>{ let s=T(dev?H:R,dev?it[4]:it[5]); if(self) s=dev?s.replace(/पच्चक्खाइ/g,"पच्चक्खामि").replace(/वोसिरइ/g,"वोसिरामि"):s.replace(/pachchakkhai/g,"pachchakkhami").replace(/vosirai/g,"vosirami"); return s; },PAAR};
+})();
+function openSutra(){
+  const dev=localStorage.getItem("gp_ps_dev")!=="0", self=localStorage.getItem("gp_ps_self")!=="0", big=localStorage.getItem("gp_ps_big")==="1";
+  const T=pchToday(); const tm=k=>{ if(!T||!k) return ""; const x=T.list.find(y=>y.k===k); return x?pchFmt(x.J,T.D):""; };
+  openSheet(`<div class="sheet-head"><h2>📿 Pachchakhan sutra</h2><button class="x" id="cls">×</button></div>
+    <div class="pk-jump"><button class="chip ${dev?"on":""}" data-ps="dev1">अ हिंदी लिपि</button><button class="chip ${!dev?"on":""}" data-ps="dev0">A Roman</button>
+      <button class="chip ${self?"on":""}" data-ps="self1">🙋 Khud lena</button><button class="chip ${!self?"on":""}" data-ps="self0">🙏 Guru se</button><button class="chip ${big?"on":""}" data-ps="big">🔠 Bade akshar</button></div>
+    <p class="sub" style="font-size:12px;margin:4px 0 10px">${self?"Khud lete samay <b>pachchakkhami … vosirami</b> bolein.":"Guru maharaj dete samay <b>pachchakkhai … vosirai</b> bolte hain; aap ‘vosirami’ kahein."}</p>
+    ${PS.list.map(it=>`<details class="ps-card"><summary><b>${it[1]}</b>${tm(it[3])?` <span class="ps-tm">⏰ ${tm(it[3])}</span>`:""}<small>${it[2]}</small></summary>
+      <div class="ps-txt ${big?"big":""}">${esc(PS.get(it,dev,self))}</div><div class="footer-actions"><button class="btn sm plain" data-psc="${it[0]}">📋 Copy</button><button class="btn sm plain" data-psw="${it[0]}">💬 Bhejo</button></div></details>`).join("")}
+    <details class="ps-card"><summary><b>✅ Pachchakhan paarne ka sutra</b><small>Samay poora hone par – khali jagah mein apna pachchakhan bolein (jaise “Porsi”, “Ekasana”)</small></summary><div class="ps-txt ${big?"big":""}">${esc(PS.PAAR[dev?0:1])}</div></details>
+    <div class="pk-note" style="margin-top:10px">🙏 Yeh paath Shwetambar parampara ke hisab se diye gaye hain. Gachh / sampraday ke hisab se kuch shabd alag ho sakte hain – kisi bhi shanka mein guru maharaj ya apni pothi se mila lein.</div>`);
+  $("#cls").onclick=closeSheet;
+  document.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>{ const v=b.dataset.ps; if(v.startsWith("dev")) localStorage.setItem("gp_ps_dev",v.slice(3)); else if(v.startsWith("self")) localStorage.setItem("gp_ps_self",v.slice(4)); else localStorage.setItem("gp_ps_big",big?"0":"1"); openSutra(); });
+  const txtOf=k=>{ const it=PS.list.find(x=>x[0]===k); return `📿 ${it[1]}\n\n${PS.get(it,dev,self)}`; };
+  document.querySelectorAll("[data-psc]").forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(txtOf(b.dataset.psc)); toast("Copy ho gaya ✓"); }catch(e){ toast("Copy nahi hua"); } });
+  document.querySelectorAll("[data-psw]").forEach(b=>b.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(txtOf(b.dataset.psw)),"_blank"));
+}
+(function(){ const orig=renderPch; renderPch=function(soft){ orig(soft); const fa=document.querySelector("#pchBody .footer-actions"); if(fa&&!$("#pchSutra")){ const b=document.createElement("button"); b.id="pchSutra"; b.className="btn"; b.textContent="📿 Pachchakhan sutra (lene ke paath)"; b.style.width="100%"; fa.parentNode.insertBefore(b,fa); b.onclick=openSutra; } }; })();
+if(typeof MORE_TILES!=="undefined"&&!MORE_TILES.some(t=>t[0]==="sutra")) MORE_TILES.splice(1,0,["sutra","📿","Pachchakhan sutra","पच्चक्खाण सूत्र"]);
+(function(){ const orig=openMore; openMore=function(k){ if(k==="sutra"){ openSutra(); return; } return orig(k); }; })();
+(function(){ const s=document.createElement("style"); s.textContent=`
+.ps-card{background:#fff;border:1px solid #eadfd6;border-radius:14px;padding:10px 12px;margin:0 0 8px}.ps-card summary{cursor:pointer;list-style:none}.ps-card summary::-webkit-details-marker{display:none}
+.ps-card summary b{font-size:16px}.ps-card summary small{display:block;font-size:12px;color:#8a7a72;margin-top:2px}.ps-tm{font-size:12px;background:#fbe6ec;color:#7a1533;border-radius:8px;padding:1px 6px;margin-left:4px}
+.ps-txt{margin-top:10px;font-size:17px;line-height:1.9;background:#fff8ec;border-radius:12px;padding:12px;color:#2b2220}.ps-txt.big{font-size:22px;line-height:2}`; document.head.appendChild(s); })();
