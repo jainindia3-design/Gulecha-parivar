@@ -146,7 +146,7 @@
       where:(f,op,v)=>({get:async()=>wrap(await F.getDocs(F.query(F.collection(fs,n),F.where(f,op,v))))}),
       get:async()=>wrap(await F.getDocs(F.collection(fs,n))),
     });
-    const OWNED=["events","photos","notices","recipes","stories","expenses"];
+    const OWNED=["events","photos","notices","recipes","stories","expenses","mandirs"];
     const membersCol=membersApi(c,col);
     return {collection:n=>{
       if(n==="members") return membersCol;

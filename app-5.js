@@ -38,7 +38,7 @@ function renderDash(){
   const mo=new MutationObserver(add); const b=$("#acList"); if(b) mo.observe(b,{childList:true,subtree:true}); add(); }; })();
 
 /* ---- Backup ---- */
-const BK_COLS=["members","private","family","events","notices","recipes","stories","rsvp","expenses","allowed","photos","messages","msgfiles","msgreads"];
+const BK_COLS=["members","private","mandirs","family","events","notices","recipes","stories","rsvp","expenses","allowed","photos","messages","msgfiles","msgreads"];
 function renderBackup(){
   $("#moreBody").innerHTML=`<div class="help">Poore parivar ka data (biodata, photos, events, notice, recipes…) ek file mein phone pe save hoga. <b>Mahine mein ek baar</b> backup le lo aur file WhatsApp/Drive pe sambhal ke rakho.<br><br>Wapas laane ke liye: ☰ Aur → 📥 Purana data laao → ye file chuno.</div>
     <div class="sec"><label class="chk"><input type="checkbox" id="bkPh" checked> Event photos bhi shaamil karo (file badi hogi)</label>
