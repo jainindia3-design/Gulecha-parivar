@@ -157,11 +157,16 @@ const SECTIONS = [
     ["q_member","⚡ Ek rishta jodo – ye vyakti, kiske…",{member:1}],
     ["q_type","…kya lagte hain?",{sel:REL_LIST}],
     ["father_id","Pita (app mein se)",{member:1}],
+    ["father_name","…ya Pita ka naam likho (app mein nahi hain to)"],
     ["mother_id","Mata (app mein se)",{member:1}],
+    ["mother_name","…ya Mata ka naam likho"],
     ["spouse_id","Pati / Patni (app mein se)",{member:1}],
+    ["spouse_name","…ya Pati / Patni ka naam likho"],
     ["adopted","🤲 God liye gaye (dattak)?",{sel:["","Haan – god liya gaya"]}],
     ["birth_father_id","Janam dene wale pita (sirf god gaye ho to)",{member:1}],
+    ["birth_father_name","…ya janam dene wale pita ka naam likho"],
     ["birth_mother_id","Janam dene wali mata (sirf god gaye ho to)",{member:1}],
+    ["birth_mother_name","…ya janam dene wali mata ka naam likho"],
   ]},
   { t:"Contact", f:[
     ["mobile","Mobile",{type:"tel"}],
@@ -223,7 +228,7 @@ const SECTIONS = [
 const ALL_FIELDS = SECTIONS.flatMap(s=>s.f);
 const HS=["hs_year","hs_month","hs_paksha","hs_tithi"];
 const DOCS=[["exp_passport","Passport"],["exp_license","Driving licence"],["exp_health","Health insurance"],["exp_life","Life insurance premium"],["exp_vehicle","Gaadi insurance"],["exp_puc","PUC"]];
-const HIDE_IN_VIEW=new Set(["pob_lat","pob_lon","pob_tz","hide","relation","q_member","q_type","name","father_id","mother_id","spouse_id","birth_father_id","birth_mother_id","adopted","alive","exp_other_name"]);
+const HIDE_IN_VIEW=new Set(["pob_lat","pob_lon","pob_tz","hide","relation","q_member","q_type","name","father_id","mother_id","spouse_id","birth_father_id","birth_mother_id","father_name","mother_name","spouse_name","birth_father_name","birth_mother_name","adopted","alive","exp_other_name"]);
 const PDF_SKIP=new Set(["pob_lat","pob_lon","pob_tz","q_member","q_type","vrat","school","standard","activity","vac_name","vac_date","medical","emergency","income","father_id","mother_id","spouse_id","alive","dod","memories","email","address","whatsapp",...DOCS.map(d=>d[0]),"exp_other","exp_other_name"]);
 
 /* ======================= State ======================= */
@@ -641,7 +646,7 @@ function sectionRows(m,s,skip){
   }
   if(s.t.startsWith("Family Tree")){
     const ad=!!(m.adopted||m.birth_father_id||m.birth_mother_id);
-    [["father_id",ad?"Pita (god lene wale)":"Pita"],["mother_id",ad?"Mata (god lene wali)":"Mata"],["birth_father_id","Janam dene wale pita"],["birth_mother_id","Janam dene wali mata"],["spouse_id","Jeevansaathi"]].forEach(([k,l])=>{const x=byId(m[k]); if(x) rows.push([l,x.name]);});
+    [["father_id",ad?"Pita (god lene wale)":"Pita"],["mother_id",ad?"Mata (god lene wali)":"Mata"],["birth_father_id","Janam dene wale pita"],["birth_mother_id","Janam dene wali mata"],["spouse_id","Jeevansaathi"]].forEach(([k,l])=>{const x=byId(m[k]), nm=m[k.replace(/_id$/,"_name")]; if(x) rows.push([l,x.name]); else if(nm) rows.push([l,nm]);});
     if(ad) rows.push(["🤲 Dattak","God liye gaye"]);
     const gave=members.filter(o=>o.birth_father_id===m.id||o.birth_mother_id===m.id); if(gave.length) rows.push(["🤲 God diye",gave.map(o=>o.name+(byId(o.father_id)?` (${byId(o.father_id).name} ke god)`:"")).join(", ")]);
   }
