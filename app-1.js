@@ -470,8 +470,10 @@ function renderTree(){
     const sp=spouseOf(m); seen.add(m.id); if(sp) seen.add(sp.id);
     const ids=[m.id, sp&&sp.id].filter(Boolean);
     const kids=members.filter(k=>!seen.has(k.id)&&(ids.includes(k.father_id)||ids.includes(k.mother_id))).sort((a,b)=>birthKey(a).localeCompare(birthKey(b)));
-    const person=p=>`<button class="tp${isGone(p)?" gone":""}" data-id="${esc(p.id)}">${avatar(p,"sm")}<span>${isGone(p)?"🙏 ":""}${(p.adopted||p.birth_father_id||p.birth_mother_id)?"🤲 ":""}${esc((p.name||"").split(" ")[0]||"?")}</span></button>`;
-    const inner=kids.map(k=>node(k)).filter(Boolean);
+    const person=p=>{ const bp=byId(p.birth_father_id)||byId(p.birth_mother_id); return `<button class="tp${isGone(p)?" gone":""}" data-id="${esc(p.id)}">${avatar(p,"sm")}<span>${isGone(p)?"🙏 ":""}${(p.adopted||bp)?"🤲 ":""}${esc((p.name||"").split(" ")[0]||"?")}</span>${bp?`<small class="tg">janam: ${esc(bp.name.split(" ")[0])}</small>`:p.adopted?'<small class="tg">god liye</small>':""}</button>`; };
+    const gaveKids=members.filter(k=>(ids.includes(k.birth_father_id)||ids.includes(k.birth_mother_id))&&!ids.includes(k.father_id)&&!ids.includes(k.mother_id));
+    const ghost=k=>{ const ad=byId(k.father_id)||byId(k.mother_id); return `<li><div class="couple ghost"><button class="tp" data-id="${esc(k.id)}">${avatar(k,"sm")}<span>🤲 ${esc((k.name||"").split(" ")[0])}</span><small class="tg">${ad?esc(ad.name.split(" ")[0])+" ke god gaye":"god gaye"}</small></button></div></li>`; };
+    const inner=[...kids.map(k=>node(k)).filter(Boolean),...gaveKids.map(ghost)];
     return `<li><div class="couple">${person(m)}${sp?`<span class="amp">❤</span>${person(sp)}`:""}</div>${inner.length?`<ul>${inner.map(x=>x).join("")}</ul>`:""}</li>`;
   };
   // roots: no parent in app, and not married to someone who has a parent in app

@@ -3,10 +3,20 @@ const POSTER_TYPES={"Tyohar":"fest","Birthday":"bday","Tithi Birthday":"bday","A
 const THEMES={
   bday:[{bg:["#ffb3c1","#ffe5d9"],ink:"#5b1a2b",acc:"#c2416b",ring:"#ffd166",deco:["#ff6b8b","#ffd166","#6bcBef","#9b5de5","#00bb7f"]},
         {bg:["#1b2a6b","#3c5bd1"],ink:"#ffffff",acc:"#ffd166",ring:"#ffd166",deco:["#ffd166","#ff8fab","#8ecae6","#ffffff","#b8f2e6"]},
-        {bg:["#ff7a18","#ffb347"],ink:"#ffffff",acc:"#fff3c4",ring:"#ffffff",deco:["#ffffff","#ffe066","#ff4d6d","#7bdff2","#c77dff"]}],
+        {bg:["#ff7a18","#ffb347"],ink:"#ffffff",acc:"#fff3c4",ring:"#ffffff",deco:["#ffffff","#ffe066","#ff4d6d","#7bdff2","#c77dff"]},
+        {bg:["#d8f3dc","#b7e4c7"],ink:"#1b4332",acc:"#2d6a4f",ring:"#f4a261",deco:["#f4a261","#e76f51","#2a9d8f","#e9c46a","#ff8fab"]},
+        {bg:["#3c096c","#7b2cbf"],ink:"#ffffff",acc:"#ffd60a",ring:"#ffd60a",deco:["#ffd60a","#ff70a6","#70d6ff","#ffffff","#ff9770"]},
+        {bg:["#fff1c1","#ffd97d"],ink:"#5c3d00",acc:"#c2410c",ring:"#c2410c",deco:["#ef476f","#118ab2","#06d6a0","#c2410c","#9b5de5"]},
+        {bg:["#ff4d8d","#ff9ec4"],ink:"#ffffff",acc:"#fff3b0",ring:"#fff3b0",deco:["#fff3b0","#ffffff","#7bdff2","#ffd166","#b8f2e6"]},
+        {bg:["#003049","#00668c"],ink:"#ffffff",acc:"#fcbf49",ring:"#fcbf49",deco:["#fcbf49","#f77f00","#eae2b7","#d62828","#90e0ef"]}],
   ann:[{bg:["#5a0f1e","#8c1c2f"],ink:"#fff5e6",acc:"#f4c46b",ring:"#f4c46b",deco:["#f4a300","#ff7b00","#f4c46b"]},
        {bg:["#ffd6e0","#fff1f4"],ink:"#6b1d3a",acc:"#c2416b",ring:"#c2416b",deco:["#ff8fab","#ffc2d1","#f4a300"]},
-       {bg:["#0f4c5c","#1f7a8c"],ink:"#ffffff",acc:"#ffd29d",ring:"#ffd29d",deco:["#ffd29d","#ff9b85","#f4a300"]}],
+       {bg:["#0f4c5c","#1f7a8c"],ink:"#ffffff",acc:"#ffd29d",ring:"#ffd29d",deco:["#ffd29d","#ff9b85","#f4a300"]},
+       {bg:["#2d0b3f","#5a189a"],ink:"#ffffff",acc:"#ffc8dd",ring:"#ffd166",deco:["#ffc8dd","#ffd166","#cdb4db"]},
+       {bg:["#ffe5d0","#fec89a"],ink:"#6a2c00",acc:"#b5179e",ring:"#d4a017",deco:["#d4a017","#ff6b6b","#b5179e"]},
+       {bg:["#7f0000","#b3001b"],ink:"#fff5e6",acc:"#ffd700",ring:"#ffd700",deco:["#ffd700","#ff9e00","#ffffff"]},
+       {bg:["#14213d","#2b4570"],ink:"#ffffff",acc:"#ff9eb5",ring:"#ff9eb5",deco:["#ff9eb5","#ffd166","#ffffff"]},
+       {bg:["#e9f5db","#cfe1b9"],ink:"#2f3e1f",acc:"#a4133c",ring:"#a4133c",deco:["#a4133c","#ff758f","#f4a300"]}],
   fest:[{bg:["#4a0d2e","#7a1f3d"],ink:"#fff4e0",acc:"#ffc94d",ring:"#ffc94d",deco:["#ff9f1c","#ffbf69","#e71d36","#2ec4b6","#ffc94d"]},
         {bg:["#fff3d6","#ffd9a8"],ink:"#5a2a0c",acc:"#c2410c",ring:"#c2410c",deco:["#e85d04","#f48c06","#d00000","#6a994e","#ffba08"]},
         {bg:["#0b1d51","#22356f"],ink:"#ffffff",acc:"#ffd166",ring:"#ffd166",deco:["#ffd166","#ef476f","#06d6a0","#118ab2","#ff9f1c"]}],
@@ -36,6 +46,10 @@ function drawDiya(ctx,x,y,s,th){
   ctx.fillStyle=f;ctx.beginPath();ctx.moveTo(x,y-115*s);ctx.bezierCurveTo(x+34*s,y-60*s,x+26*s,y-14*s,x,y-12*s);ctx.bezierCurveTo(x-26*s,y-14*s,x-34*s,y-60*s,x,y-115*s);ctx.fill();
 }
 function heart(ctx,x,y,s,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y+s*.3);ctx.bezierCurveTo(x,y,x-s*.5,y,x-s*.5,y+s*.3);ctx.bezierCurveTo(x-s*.5,y+s*.6,x,y+s*.8,x,y+s);ctx.bezierCurveTo(x,y+s*.8,x+s*.5,y+s*.6,x+s*.5,y+s*.3);ctx.bezierCurveTo(x+s*.5,y,x,y,x,y+s*.3);ctx.fill();}
+function star5(ctx,x,y,r,col){ctx.save();ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}ctx.closePath();ctx.fill();ctx.restore();}
+function flower(ctx,x,y,r,col,mid){ctx.save();ctx.fillStyle=col;for(let k=0;k<6;k++){const a=k*Math.PI/3;ctx.beginPath();ctx.ellipse(x+Math.cos(a)*r*.62,y+Math.sin(a)*r*.62,r*.5,r*.32,a,0,6.28);ctx.fill();}ctx.fillStyle=mid;ctx.beginPath();ctx.arc(x,y,r*.32,0,6.28);ctx.fill();ctx.restore();}
+function bunting(ctx,y,W,cols,flip){for(let i=0;i<14;i++){const x=i*W/13.5;ctx.fillStyle=cols[i%cols.length];ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+W/14,y);ctx.lineTo(x+W/28,y+(flip?-60:60));ctx.closePath();ctx.fill();}ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+function mandalaCorner(ctx,x,y,th){for(let ring=4;ring>=1;ring--){const n=6+ring*3;for(let k=0;k<n;k++){const a=k/n*6.28;ctx.save();ctx.translate(x+Math.cos(a)*ring*30,y+Math.sin(a)*ring*30);ctx.rotate(a);ctx.globalAlpha=.75;ctx.fillStyle=th.deco[(ring+k)%th.deco.length];ctx.beginPath();ctx.ellipse(0,0,16,7,0,0,6.28);ctx.fill();ctx.restore();}}ctx.globalAlpha=1;}
 function posterInfo(e){
   if(e.type==="Tyohar"){ const f=e.fest||{name:e.name,hi:e.name,icon:e.icon}; const fam0="गुलेच्छा परिवार";
     return {kind:"fest",mb:{},h1:f.hi,h2:"की हार्दिक शुभकामनाएं",name:"",line:"",icon:f.icon,date:fmtDate(e.iso),msg:`Aapko aur aapke parivar ko ${f.name} ki dher saari shubhkamnayein. Prabhu sab par kripa banaye rakhein!`,from:`शुभेच्छु – ${fam0}`}; }
@@ -60,12 +74,26 @@ function posterInfo(e){
 }
 async function drawPoster(e,themeIdx,msg){
   const W=1080,H=1350,TOP=200; const c=document.createElement("canvas");c.width=W;c.height=H+TOP;const ctx=c.getContext("2d");
-  const P=posterInfo(e); const th=THEMES[P.kind][themeIdx%3]; const R=rng(hashStr(e.id+e.type+themeIdx));
+  const P=posterInfo(e); const th=THEMES[P.kind][themeIdx%THEMES[P.kind].length]; const R=rng(hashStr(e.id+e.type+themeIdx));
   try{ await Promise.all([document.fonts.load('400 90px "Rozha One"',"जन्मदिन"),document.fonts.load('700 60px "Mukta"',"शुभ Ab"),document.fonts.load('600 40px "Mukta"',"Ab")]); }catch(x){}
   await drawDevBand(ctx,W,TOP,th); ctx.translate(0,TOP);
   const g=ctx.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,th.bg[0]);g.addColorStop(1,th.bg[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   // decorations
-  if(P.kind==="bday"){
+  const ST=themeIdx%4;
+  if(P.kind==="bday"&&ST===1){ for(let i=0;i<70;i++){const x=R()*W,y=R()*H;if(x>120&&x<960&&y>40&&y<H-120)continue;star5(ctx,x,y,6+R()*18,th.deco[i%th.deco.length]);}
+    [[110,140,60],[970,170,46],[90,1180,40],[990,1120,54]].forEach(([x,y,r],i)=>{ctx.globalAlpha=.9;star5(ctx,x,y,r,th.deco[i%th.deco.length]);ctx.globalAlpha=1;}); }
+  else if(P.kind==="bday"&&ST===2){ [[0,0],[W,0],[0,H],[W,H]].forEach(([cx,cy],j)=>{for(let k=0;k<9;k++){const a=R()*1.57+(j===1?1.57:j===2?4.71:j===3?3.14:0);const d=40+R()*170;flower(ctx,cx+Math.cos(a)*d*(j%2?-1:1)*(j===1||j===3?-1:1),cy+Math.sin(a)*d*(j>1?-1:1)*(j>1?-1:1),22+R()*22,th.deco[k%th.deco.length],th.ring);}});
+    for(let i=0;i<60;i++){const x=R()*W,y=R()*H;if(x>120&&x<960)continue;ctx.fillStyle=th.deco[i%th.deco.length];ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(x,y,3+R()*5,0,6.28);ctx.fill();}ctx.globalAlpha=1; }
+  else if(P.kind==="bday"&&ST===3){ bunting(ctx,6,W,th.deco,false); bunting(ctx,H-6,W,th.deco,true);
+    for(let i=0;i<120;i++){const x=R()*W,y=80+R()*(H-160);if(x>120&&x<960)continue;ctx.fillStyle=th.deco[i%th.deco.length];ctx.save();ctx.translate(x,y);ctx.rotate(R()*6.28);ctx.fillRect(-7,-3,14,6);ctx.restore();} }
+  else if(P.kind==="ann"&&ST===1){ for(let i=0;i<60;i++){const x=R()*W,y=R()*H;if(x>120&&x<960&&y>40&&y<H-100)continue;ctx.save();ctx.translate(x,y);ctx.rotate(R()*6.28);ctx.globalAlpha=.75;ctx.fillStyle=th.deco[i%th.deco.length];ctx.beginPath();ctx.ellipse(0,0,18,10,0,0,6.28);ctx.fill();ctx.restore();}ctx.globalAlpha=1;
+    [[120,1180],[960,1180]].forEach(([x,y])=>{ctx.strokeStyle=th.ring;ctx.lineWidth=7;ctx.beginPath();ctx.arc(x-18,y,30,0,6.28);ctx.stroke();ctx.beginPath();ctx.arc(x+18,y,30,0,6.28);ctx.stroke();}); }
+  else if(P.kind==="ann"&&ST===2){ mandalaCorner(ctx,0,0,th);mandalaCorner(ctx,W,0,th);mandalaCorner(ctx,0,H,th);mandalaCorner(ctx,W,H,th);
+    ctx.strokeStyle=th.ring;ctx.lineWidth=3;ctx.strokeRect(30,30,W-60,H-60); }
+  else if(P.kind==="ann"&&ST===3){ [[14,0],[H-60,1]].forEach(([y0,f])=>{ctx.strokeStyle="rgba(0,0,0,.3)";ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<=W;x+=20){const y=y0+(f?-1:1)*Math.sin(x/W*Math.PI)*22;x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+      for(let i=0;i<18;i++){const x=30+i*(W-60)/17,y=y0+(f?-1:1)*Math.sin(x/W*Math.PI)*40+(f?-14:14);const gl=ctx.createRadialGradient(x,y,2,x,y,26);gl.addColorStop(0,"#fff");gl.addColorStop(.3,th.deco[i%th.deco.length]);gl.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=gl;ctx.beginPath();ctx.arc(x,y,26,0,6.28);ctx.fill();}});
+    for(let i=0;i<14;i++){const x=R()*W,y=150+R()*(H-300);if(x>120&&x<960)continue;ctx.globalAlpha=.5;heart(ctx,x,y,22+R()*20,th.acc);}ctx.globalAlpha=1; }
+  else if(P.kind==="bday"){
     for(let i=0;i<260;i++){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle=th.deco[i%th.deco.length];const x=R()*W,y=R()*H;
       if(x>110&&x<970&&y>40){ctx.restore();continue}
       ctx.translate(x,y);ctx.rotate(R()*6.28);if(i%3)ctx.fillRect(-9,-4,18,8);else{ctx.beginPath();ctx.arc(0,0,7,0,6.28);ctx.fill()}ctx.restore();}
@@ -137,10 +165,10 @@ let posterState=null;
 async function openPoster(e){
   if(!POSTER_TYPES[e.type]){toast("Is date ka poster nahi banta");return}
   const P=posterInfo(e);
-  posterState={e,theme:0,msg:P.msg};
+  const NT=THEMES[P.kind].length; posterState={e,theme:hashStr((e.id||"")+e.type+e.iso)%NT,msg:P.msg};
   openSheet(`<div class="sheet-head"><h2>Wish poster</h2><button class="x" id="cls">×</button></div>
     <div class="poster-wrap"><img id="posterImg" alt="Poster preview"></div>
-    <div class="sec"><h4>🎨 Design</h4><div class="actions" id="themeBtns">${[0,1,2].map(i=>`<button class="swatch${i===0?" on":""}" data-i="${i}" style="background:linear-gradient(135deg,${THEMES[P.kind][i].bg[0]},${THEMES[P.kind][i].bg[1]})" aria-label="Design ${i+1}"></button>`).join("")}</div>
+    <div class="sec"><h4>🎨 Design</h4><div class="actions" id="themeBtns">${THEMES[P.kind].map((_,i)=>`<button class="swatch${i===posterState.theme?" on":""}" data-i="${i}" style="background:linear-gradient(135deg,${THEMES[P.kind][i].bg[0]},${THEMES[P.kind][i].bg[1]})" aria-label="Design ${i+1}"></button>`).join("")}</div>
       <label class="f full" style="margin-top:10px">Sandesh (badal sakte ho)<textarea id="posterMsg" maxlength="160">${esc(P.msg)}</textarea></label></div>
     <div class="footer-actions">
       ${waText(e,null)?`<a class="btn plain" href="${esc(waLink(waText(e,Math.round((new Date(e.iso+"T00:00:00")-new Date(new Date().toDateString()))/864e5))))}" target="_blank" rel="noopener">💬 WhatsApp text</a>`:""}
