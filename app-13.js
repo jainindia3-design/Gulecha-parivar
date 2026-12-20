@@ -122,9 +122,9 @@ function todaysPosterEvents(){ const t=isoOf(new Date()), seen=new Set();
 async function sendTodayPosters(btn){
   const list=todaysPosterEvents(); if(!list.length){ toast("Aaj koi birthday / anniversary nahi"); return; }
   btn&&(btn.disabled=true); toast(`${list.length} poster ban rahe hain…`); const files=[], names=[];
-  for(const e of list){ try{ const NT=THEMES[POSTER_TYPES[e.type]].length; window.posterState={noBf:false};
+  for(const e of list){ try{ const NT=THEMES[POSTER_TYPES[e.type]||'bday'].length; window.posterState={noBf:false};
       const c=await drawPoster(e,hashStr((e.id||"")+e.type+e.iso)%NT,null); const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.9));
-      files.push(new File([blob],`${(e.name||"wish").replace(/\W+/g,"_")}_${e.type.replace(/\W+/g,"_")}.jpg`,{type:"image/jpeg"})); names.push(`${e.icon||"🎉"} ${e.name} – ${e.type}`); }catch(x){ console.error(x); } }
+      files.push(new File([blob],`${(e.name||"wish").replace(/\W+/g,"_")}_${e.type.replace(/\W+/g,"_")}.jpg`,{type:"image/jpeg"})); names.push(e.type==="__parv"?"🪔 आज का पर्व / तिथि":e.type==="__count"?`⏳ ${e.name} – ${Math.max(0,Math.round((Date.parse(e.ev.date)-Date.parse(e.iso))/864e5))} दिन बाकी`:`${e.icon||"🎉"} ${e.name} – ${e.type}`); }catch(x){ console.error(x); } }
   btn&&(btn.disabled=false);
   const text=`🙏 जय सच्चियाय माता 🙏\nआज के शुभ अवसर:\n${names.join("\n")}\n\nसभी को गुलेच्छा परिवार की ओर से हार्दिक शुभकामनाएं! 🎉`;
   if(navigator.canShare&&navigator.canShare({files})){ try{ await navigator.share({files,text}); return; }catch(x){ if(x&&x.name==="AbortError") return; } }
